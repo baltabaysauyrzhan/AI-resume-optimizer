@@ -42,14 +42,13 @@ _RESPONSE_SCHEMA = {
         "strengths",
         "resume_improvements",
     ],
-    "additionalProperties": False,
 }
 
 
 def analyze_resume_match(
     resume_text: str,
     job_description: str,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> dict:
     """Return a structured Gemini assessment of resume-job fit.
 
