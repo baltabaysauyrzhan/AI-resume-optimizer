@@ -246,6 +246,44 @@ def _show_analyzer() -> None:
         [data-testid="stAppViewContainer"] {
             background-color: #f7f9fc;
             background-image: none !important;
+            color: #172b43;
+        }
+        [data-testid="stAppViewContainer"] h1,
+        [data-testid="stAppViewContainer"] h2,
+        [data-testid="stAppViewContainer"] h3,
+        [data-testid="stAppViewContainer"] h4,
+        [data-testid="stAppViewContainer"] p,
+        [data-testid="stAppViewContainer"] li,
+        [data-testid="stAppViewContainer"] strong,
+        [data-testid="stAppViewContainer"] label,
+        [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"],
+        [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] *,
+        [data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"] *,
+        [data-testid="stAppViewContainer"] [data-testid="stFileUploaderDropzoneInstructions"] *,
+        [data-testid="stAppViewContainer"] [data-testid="stMetricLabel"] *,
+        [data-testid="stAppViewContainer"] [data-testid="stMetricValue"] *,
+        [data-testid="stAppViewContainer"] [data-testid="stMetricDelta"] * {
+            color: #172b43 !important;
+        }
+        [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"],
+        [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] * {
+            color: #52647a !important;
+        }
+        [data-testid="stAppViewContainer"] [data-testid="stMetric"] {
+            background: #fff;
+            border: 1px solid #dfe6ee;
+            border-radius: 12px;
+            padding: .8rem 1rem;
+        }
+        [data-testid="stAppViewContainer"] textarea,
+        [data-testid="stAppViewContainer"] input {
+            background: #fff !important;
+            color: #172b43 !important;
+        }
+        [data-testid="stAppViewContainer"] textarea::placeholder,
+        [data-testid="stAppViewContainer"] input::placeholder {
+            color: #64748b !important;
+            opacity: 1;
         }
         </style>
         """,
