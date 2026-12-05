@@ -19,14 +19,54 @@ def _show_items(title: str, items: list[str], empty_message: str) -> None:
         st.caption(empty_message)
 
 
+def _get_requirement_coverage(result: dict) -> dict[str, list[str]]:
+    """Split unique job requirements into covered and missing groups."""
+    missing = []
+    seen_missing = set()
+    for requirement in result.get("missing_skills", []):
+        if isinstance(requirement, str) and requirement.strip():
+            label = requirement.strip()
+            key = label.casefold()
+            if key not in seen_missing:
+                missing.append(label)
+                seen_missing.add(key)
+
+    covered = []
+    seen_covered = set()
+    for requirement in result.get("strengths", []):
+        if isinstance(requirement, str) and requirement.strip():
+            label = requirement.strip()
+            key = label.casefold()
+            if key not in seen_covered and key not in seen_missing:
+                covered.append(label)
+                seen_covered.add(key)
+
+    return {"covered": covered, "missing": missing}
+
+
 def _make_report(result: dict) -> str:
     """Format the complete analysis as a downloadable Markdown report."""
+    coverage = _get_requirement_coverage(result)
+    covered = coverage["covered"]
+    missing = coverage["missing"]
+    total = len(covered) + len(missing)
     sections = [
         "# AI Resume Match Report",
         f"## Match Score: {result['match_score']}%",
         "## Summary",
         result["summary"],
+        "## Key Requirements Coverage",
+        f"Covered: {len(covered)}/{total} key requirements",
+        "### Covered",
     ]
+    sections.extend(f"- {item}" for item in covered)
+    if not covered:
+        sections.append("- None identified.")
+    sections.append("### Missing or weak")
+    sections.extend(f"- {item}" for item in missing)
+    if not missing:
+        sections.append("- None identified.")
+
     for title, field in (
         ("Strengths", "strengths"),
         ("Missing or Weak Skills", "missing_skills"),
@@ -200,6 +240,28 @@ def _show_results(result: dict, resume_text: str) -> None:
         metrics[2].metric("Missing Skills", len(result["missing_skills"]))
         st.subheader("Summary")
         st.write(result["summary"])
+
+    coverage = _get_requirement_coverage(result)
+    covered = coverage["covered"]
+    missing = coverage["missing"]
+    total = len(covered) + len(missing)
+    st.subheader("Key Requirements Coverage")
+    st.metric("Requirements Covered", f"{len(covered)}/{total}")
+    covered_column, missing_column = st.columns(2)
+    with covered_column:
+        st.success("Covered")
+        if covered:
+            for requirement in covered:
+                st.markdown(f"- {requirement}")
+        else:
+            st.caption("No covered requirements were identified.")
+    with missing_column:
+        st.warning("Missing or weak")
+        if missing:
+            for requirement in missing:
+                st.markdown(f"- {requirement}")
+        else:
+            st.caption("No missing or weak requirements were identified.")
 
     left_column, right_column = st.columns(2)
     with left_column:
