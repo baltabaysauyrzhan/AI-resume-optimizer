@@ -44,6 +44,18 @@ def _get_requirement_coverage(result: dict) -> dict[str, list[str]]:
     return {"covered": covered, "missing": missing}
 
 
+def _get_application_verdict(score: int) -> tuple[str, str]:
+    """Return a practical application recommendation for the match score."""
+    if score >= 80:
+        return "success", "Verdict: Strong fit — ready to apply after a quick proofread."
+    if score >= 60:
+        return "info", "Verdict: Good potential — tailor the highlighted gaps before applying."
+    return (
+        "warning",
+        "Verdict: Not ready to apply as-is — close the key gaps first or target a closer role.",
+    )
+
+
 def _make_report(result: dict) -> str:
     """Format the complete analysis as a downloadable Markdown report."""
     coverage = _get_requirement_coverage(result)
@@ -57,15 +69,7 @@ def _make_report(result: dict) -> str:
         result["summary"],
         "## Key Requirements Coverage",
         f"Covered: {len(covered)}/{total} key requirements",
-        "### Covered",
     ]
-    sections.extend(f"- {item}" for item in covered)
-    if not covered:
-        sections.append("- None identified.")
-    sections.append("### Missing or weak")
-    sections.extend(f"- {item}" for item in missing)
-    if not missing:
-        sections.append("- None identified.")
 
     for title, field in (
         ("Strengths", "strengths"),
@@ -240,6 +244,8 @@ def _show_results(result: dict, resume_text: str) -> None:
         metrics[2].metric("Missing Skills", len(result["missing_skills"]))
         st.subheader("Summary")
         st.write(result["summary"])
+        verdict_type, verdict = _get_application_verdict(score)
+        getattr(st, verdict_type)(verdict)
 
     coverage = _get_requirement_coverage(result)
     covered = coverage["covered"]
@@ -247,21 +253,7 @@ def _show_results(result: dict, resume_text: str) -> None:
     total = len(covered) + len(missing)
     st.subheader("Key Requirements Coverage")
     st.metric("Requirements Covered", f"{len(covered)}/{total}")
-    covered_column, missing_column = st.columns(2)
-    with covered_column:
-        st.success("Covered")
-        if covered:
-            for requirement in covered:
-                st.markdown(f"- {requirement}")
-        else:
-            st.caption("No covered requirements were identified.")
-    with missing_column:
-        st.warning("Missing or weak")
-        if missing:
-            for requirement in missing:
-                st.markdown(f"- {requirement}")
-        else:
-            st.caption("No missing or weak requirements were identified.")
+    st.progress(len(covered) / total if total else 0)
 
     left_column, right_column = st.columns(2)
     with left_column:
