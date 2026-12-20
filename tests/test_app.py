@@ -10,7 +10,11 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from ai_engine import analyze_resume_match
-from app import _get_requirement_coverage, _make_report
+from app import (
+    _get_application_verdict,
+    _get_requirement_coverage,
+    _make_report,
+)
 from parser import extract_resume_text
 
 
@@ -127,8 +131,8 @@ def test_make_report_returns_formatted_markdown():
     assert "## Match Score: 84%" in report
     assert "## Key Requirements Coverage" in report
     assert "Covered: 1/2 key requirements" in report
-    assert "### Covered\n\n- Python development" in report
-    assert "### Missing or weak\n\n- Kubernetes" in report
+    assert report.count("- Python development") == 1
+    assert report.count("- Kubernetes") == 1
     assert "- Python development" in report
     assert "- Kubernetes" in report
     assert "- Add a measurable result to the API project." in report
@@ -170,6 +174,20 @@ def test_requirement_coverage_deduplicates_and_prioritizes_missing_items():
     }
 
 
+@pytest.mark.parametrize(
+    ("score", "expected"),
+    [
+        (80, "Verdict: Strong fit — ready to apply after a quick proofread."),
+        (60, "Verdict: Good potential — tailor the highlighted gaps before applying."),
+        (59, "Verdict: Not ready to apply as-is — close the key gaps first or target a closer role."),
+    ],
+)
+def test_application_verdict_matches_score(score, expected):
+    _, verdict = _get_application_verdict(score)
+
+    assert verdict == expected
+
+
 def test_analyzer_hides_rewrite_fields_from_results_ui():
     app = AppTest.from_file(Path(__file__).parents[1] / "app.py")
     app.session_state["screen"] = "Analyzer"
@@ -198,3 +216,14 @@ def test_analyzer_hides_rewrite_fields_from_results_ui():
         "Missing or weak skills",
         "Resume improvements",
     }.issubset({item.value for item in app.subheader})
+    rendered = "\n".join(
+        item.value
+        for group in (app.success, app.info, app.warning)
+        for item in group
+    )
+    assert "Verdict: Strong fit" in rendered
+    assert any(metric.label == "Requirements Covered" and metric.value == "1/2" for metric in app.metric)
+    assert len(app.progress) == 1
+    markdown_values = [item.value for item in app.markdown]
+    assert markdown_values.count("- Python development") == 1
+    assert markdown_values.count("- Kubernetes") == 1
